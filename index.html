@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Physics Paper Builder</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><img id="brandLogo" alt="Logo"><div><h1 id="brandName">Paper Builder</h1><p>IGCSE Physics 0972 Paper Builder</p><p id="bankInfo"></p></div></header>
+<main>
+<section>
+  <h2>Notes</h2>
+  <p class="hint" style="margin:0 0 8px">Make a PDF of the revision notes, by chapter or subchapter.</p>
+  <button type="button" class="primary" id="notesOpen" style="margin:0">Export notes</button>
+</section>
+
+<section>
+  <h2>Paper</h2>
+  <div class="seg" id="unit">
+    <label><input type="checkbox" name="paper" value="2" checked><span>Paper 2</span></label>
+    <label><input type="checkbox" name="paper" value="4" checked><span>Paper 4</span></label>
+    <label><input type="checkbox" name="paper" value="6" checked><span>Paper 6</span></label>
+  </div>
+  <p class="hint">Tap a paper to add it, tap again to remove it. Paper 2: multiple choice · Paper 4: theory · Paper 6: alternative to practical</p>
+</section>
+
+<section>
+  <h2>Subchapters</h2>
+  <div class="row"><button type="button" class="small" id="all">Select all</button><button type="button" class="small" id="none">Clear</button></div>
+  <div id="chapters"></div>
+</section>
+
+<section>
+  <h2>Sessions</h2>
+  <div id="sessions"></div>
+</section>
+
+<section>
+  <h2>Size and difficulty</h2>
+  <label class="field">Set the size of the paper by<select id="sizeBy"><option value="marks">Total marks</option><option value="questions">Number of questions</option></select></label>
+  <label class="field" id="totalField"><span id="totalLabel">Total marks</span><input id="total" type="number" inputmode="numeric" min="1" max="400" value="40"></label>
+  <label class="field">Set the difficulty mix by<select id="mixBy"><option value="pct">Percentage of the paper</option><option value="marks">Marks for each level</option><option value="questions">Number of questions for each level</option></select></label>
+  <div class="three">
+    <label class="field"><span id="lE">Easy %</span><input id="pE" type="number" inputmode="numeric" min="0" max="400" value="30"></label>
+    <label class="field"><span id="lM">Medium %</span><input id="pM" type="number" inputmode="numeric" min="0" max="400" value="50"></label>
+    <label class="field"><span id="lH">Hard %</span><input id="pH" type="number" inputmode="numeric" min="0" max="400" value="20"></label>
+  </div>
+  <p id="sizeNote" class="hint" hidden></p>
+  <p id="avail" class="hint"></p>
+</section>
+
+<button type="button" class="primary" id="make">Make paper</button>
+<section id="result" hidden>
+  <h2>Your paper</h2>
+  <div id="summary"></div>
+  <ol id="list"></ol>
+  <div class="export">
+    <button type="button" class="primary" data-pdf="qp">Question paper PDF</button>
+    <button type="button" class="primary" data-pdf="ms">Mark scheme PDF</button>
+  </div>
+  <div id="ready"></div>
+</section>
+
+<details class="card">
+  <summary>Page design</summary>
+  <div id="settings">
+    <section class="group">
+    <h4>Your name and logo</h4>
+    <p class="hint">They go on every page header, the footer and the front page. Teachura is set by default. Change or remove them here; your choice is saved on this device and browser only.</p>
+    <label class="field">Your name<input data-s="teacher" dir="auto" placeholder="e.g. Ms A. Teacher"></label>
+    <div class="row"><img id="logoPreview" alt="Your logo" hidden><label class="small button">Choose logo…<input type="file" id="logoFile" accept="image/*" hidden></label><button type="button" class="small" id="logoRemove" hidden>Remove logo</button><button type="button" class="small" id="logoDefault" hidden>Use Teachura logo</button></div>
+    </section>
+    <section class="group">
+    <h4>1. Header</h4>
+    <p class="hint">Your logo and name, if you add them, are on the left.</p>
+    <label class="field">Header text, right<input data-s="headR" dir="auto"></label>
+    </section>
+    <section class="group">
+    <h4>2. Footer</h4>
+    <label class="field">Footer text (after your name, if any)<input data-s="foot" dir="auto"></label>
+    <label class="check"><input type="checkbox" data-s="pageNo"> Page numbers</label>
+    <label class="field">Header and footer text size<select data-s="size"><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
+    </section>
+    <section class="group">
+    <h4>3. Cover (front page)</h4>
+    <label class="check"><input type="checkbox" data-s="cover"> Include cover page (question paper and mark scheme)</label>
+    <label class="field">Paper title<input data-s="title" dir="auto"></label>
+    <label class="field">School<input data-s="school" dir="auto"></label>
+    <label class="field">Show chapters on the front page<select data-s="coverTopics"><option value="">No</option><option value="chapter">Chapters only</option><option value="sub">Chapters and subchapters</option></select></label>
+    <label class="field">Instructions (one per line)<textarea data-s="instructions" rows="5" dir="auto"></textarea></label>
+    <label class="check"><input type="checkbox" data-s="nameLines"> Name, class and date lines</label>
+    <label class="check"><input type="checkbox" data-s="showTime"> Show suggested time</label>
+    </section>
+    <section class="group">
+    <h4>4. Questions</h4>
+    <label class="field">Separator page before each new topic<select data-s="sep"><option value="">No topic separator pages</option><option value="chapter">For each chapter</option><option value="sub">For each subchapter</option></select></label>
+    <label class="check"><input type="checkbox" data-s="sepD"> Separator page before each difficulty level (Easy, Medium, Hard)</label>
+    <label class="field" id="sepOrderBox">When both are on<select data-s="sepOrder"><option value="topic">Topic first, then difficulty inside each topic</option><option value="diff">Difficulty first, then topics inside each level</option></select></label>
+    <label class="check"><input type="checkbox" data-s="subPage"> Subchapter page before each new subchapter (title page only; goes before the Easy, Medium and Hard pages)</label>
+    <label class="check"><input type="checkbox" data-s="indexPage"> Index page (page 2, after the cover) with the page number of each subchapter and difficulty level</label>
+    <label class="field">Start question numbers again at 1 for each<select data-s="numRestart"><option value="">Never (one list for the whole paper)</option><option value="diff">Difficulty level</option><option value="sub">Subchapter</option><option value="chapter">Chapter</option></select></label>
+    <label class="field">Numbering<select data-s="numbering"><option value="1">1</option><option value="1.">1.</option><option value="Q1">Q1</option><option value="1)">1)</option></select></label>
+    <label class="field">Space between questions<select data-s="gap"><option value="8">Small</option><option value="22">Medium</option><option value="0">New page for each question</option></select></label>
+    <label class="check"><input type="checkbox" data-s="source"> Print source (session, paper, question) on the question paper</label>
+    </section>
+    <section class="group">
+    <h4>5. Watermark</h4>
+    <label class="check"><input type="checkbox" data-s="watermark"> Put a watermark on every page</label>
+    <label class="field">Watermark text<input data-s="wmText" dir="auto" maxlength="60"></label>
+    <label class="field">Watermark strength<select data-s="wmStrength"><option value="0.06">Very light</option><option value="0.1">Light</option><option value="0.18">Medium</option><option value="0.28">Strong</option></select></label>
+    </section>
+    <section class="group">
+    <h4>6. Colours</h4>
+    <label class="field">Main colour (headings, numbers, watermark)<input type="color" data-s="colour"></label>
+    <label class="field">Lines under the header and above the footer<input type="color" data-s="edge"></label>
+    <label class="field">Line after each question<input type="color" data-s="line"></label>
+    <div id="swatch" aria-hidden="true"><i></i><i></i><i></i></div>
+    <label class="check"><input type="checkbox" data-s="bw"> Black and white printing (outline only, no colour fills). The logo stays as it is.</label>
+    <button type="button" class="small" id="logoColours">Default colours</button>
+    </section>
+  </div>
+</details>
+
+<details class="card">
+  <summary>My corrections<span id="fixCount"></span></summary>
+  <p class="hint">Use this if a question is in the wrong subchapter or has the wrong difficulty.</p>
+  <ol class="steps">
+    <li>Make a paper and tap <b>View</b> on the question.</li>
+    <li>Under the picture, choose the right <b>Subchapter</b> or <b>Difficulty</b>. It is saved at once.</li>
+    <li>The change appears in the box below and works on <b>this device and browser only</b>.</li>
+    <li>To make it permanent for every device, tap <b>Copy</b> and send me the text.</li>
+    <li><b>Reset all</b> deletes every correction and goes back to the original classification.</li>
+  </ol>
+  <textarea id="fixes" rows="4" readonly placeholder="No corrections yet"></textarea>
+  <div class="row"><button type="button" class="small" id="copyFix">Copy</button><button type="button" class="small" id="clearFix">Reset all</button></div>
+</details>
+</main>
+<dialog id="notesDlg">
+  <div class="dlgin">
+  <h2>Export notes</h2>
+  <h4>1. Choose notes</h4>
+  <div class="row"><button type="button" class="small" id="notesAll">Select all</button><button type="button" class="small" id="notesNone">Clear</button><span id="notesCount" class="hint"></span></div>
+  <div id="notesTree"></div>
+  <section class="group"><h4>2. Look</h4>
+    <label class="field">Background and colours<select data-n="theme"><option value="dark">Dark (plum, like the notes site)</option><option value="light">Light (cream, saves ink)</option></select></label>
+    <label class="field">Text size<select data-n="size"><option value="small">Small</option><option value="normal">Normal</option><option value="large">Large</option></select></label>
+  </section>
+  <section class="group"><h4>3. Logo</h4>
+    <label class="field">Logo<select data-n="logo"><option value="maker">Paper Maker logo (set in Page design)</option><option value="own">A logo chosen here</option><option value="none">No logo</option></select></label>
+    <div class="row" id="notesLogoPick"><img id="notesLogoPreview" alt="Logo" hidden style="width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px"><label class="small button">Choose logo…<input type="file" id="notesLogoFile" accept="image/*" hidden></label></div>
+    <div id="notesLogoBox"><label class="check"><input type="checkbox" data-n="logoCover"> Logo on the cover page</label>
+    <label class="check"><input type="checkbox" data-n="logoHead"> Small logo in the header, left of the header text</label></div>
+  </section>
+  <section class="group"><h4>4. Cover page</h4>
+    <label class="check"><input type="checkbox" data-n="cover"> Include a cover page</label>
+    <div id="notesCoverBox">
+    <label class="field">Title<input data-n="coverTitle" dir="auto"></label>
+    <label class="field">Subtitle<input data-n="coverSub" dir="auto"></label>
+    <label class="field">Name<input data-n="coverName" id="notesName" dir="auto" placeholder="Your name"></label>
+    <label class="check"><input type="checkbox" data-n="coverList"> List the chapters on the cover</label>
+    <label class="field" id="notesListBox">Heading of the list<input data-n="coverListTitle" dir="auto"></label>
+    </div>
+  </section>
+  <section class="group"><h4>5. Contents and separator pages</h4>
+    <label class="check"><input type="checkbox" data-n="contents"> Contents page with page numbers</label>
+    <label class="field" id="notesContentsBox">Contents heading<input data-n="contentsTitle" dir="auto"></label>
+    <label class="check"><input type="checkbox" data-n="sepChapter"> Separator page before each chapter</label>
+    <label class="field" id="notesSepBox">Note on the chapter separator page ({chapter} and {n} work here)<textarea data-n="sepNote" rows="2" dir="auto"></textarea></label>
+    <label class="check"><input type="checkbox" data-n="sepSub"> Separator page before each subchapter</label>
+  </section>
+  <section class="group"><h4>6. Headers and footers</h4>
+    <p class="hint">You can use {name} {chapter} {subchapter} {page} {pages} {title}. The cover and separator pages have no header or footer.</p>
+    <label class="field">Header, left<input data-n="headL" dir="auto"></label>
+    <label class="field">Header, right<input data-n="headR" dir="auto"></label>
+    <label class="field">Footer, left<input data-n="footL" dir="auto"></label>
+    <label class="field">Footer, right<input data-n="footR" dir="auto"></label>
+    <label class="field">Text size<select data-n="hfSize"><option>7.5</option><option>8.5</option><option>9.5</option><option>10.5</option></select></label>
+  </section>
+  <p id="notesMsg" class="hint"></p>
+  <div id="notesOut"></div>
+  <button type="button" class="primary" id="notesGo">Make notes PDF</button>
+  <button type="button" id="notesClose" style="width:100%">Close</button>
+  </div>
+</dialog>
+<div id="toast" hidden><span id="msg" role="alert"></span><button type="button" id="toastClose" aria-label="Close message">✕</button></div>
+<script src="data/index.js"></script>
+<script src="js/brand.js"></script>
+<script src="js/pdf.js"></script>
+<script src="data/notes.js"></script>
+<script src="js/fonts.js"></script>
+<script src="js/notespdf.js"></script>
+<script src="js/app.js"></script>
+<script src="js/notesui.js"></script>
+<script src="js/desktop.js"></script>
+</body>
+</html>
